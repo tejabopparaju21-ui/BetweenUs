@@ -226,18 +226,10 @@ export function generateCoupleCode(): string {
  * Format and derive a clean, pleasant display name from an email address or display name
  */
 export function getNameFromEmail(email: string, displayName?: string | null): string {
-  const cleanEmail = (email || '').trim().toLowerCase();
   const trimmedDisplay = displayName?.trim();
-  const isGeneric = !trimmedDisplay || ['you', 'user', 'partner', 'admin', 'test'].includes(trimmedDisplay.toLowerCase());
+  const isGeneric = !trimmedDisplay || ['you', 'user', 'partner', 'partner 1', 'partner 2', 'admin', 'test'].includes(trimmedDisplay.toLowerCase());
 
-  if (cleanEmail.includes('akhila') || (trimmedDisplay && trimmedDisplay.toLowerCase().includes('akhila'))) {
-    return 'Akhila';
-  }
-  if (cleanEmail.includes('teja') || (trimmedDisplay && trimmedDisplay.toLowerCase().includes('teja'))) {
-    return 'Teja';
-  }
-
-  // If displayName is non-generic, use it
+  // Always prefer the user's actual display name when provided and non-generic
   if (trimmedDisplay && !isGeneric) {
     return trimmedDisplay;
   }
@@ -275,11 +267,7 @@ export function getNameFromEmail(email: string, displayName?: string | null): st
 export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promise<UserProfile> {
   const userRef = doc(db, 'users', firebaseUser.uid);
   const derivedName = getNameFromEmail(firebaseUser.email || '', firebaseUser.displayName);
-  const cleanEmail = (firebaseUser.email || '').toLowerCase();
-  const isAkhila = derivedName.toLowerCase() === 'akhila' || cleanEmail.includes('akhila');
-  const isTeja = derivedName.toLowerCase() === 'teja' || cleanEmail.includes('teja');
-  const resolvedName = isAkhila ? 'Akhila' : isTeja ? 'Teja' : derivedName;
-  const defaultCity = isAkhila ? 'Bengaluru' : 'Hyderabad';
+  const genericNames = new Set(['you', 'user', 'partner', 'partner 1', 'partner 2', 'admin', 'test']);
 
   try {
     const snap = await getDoc(userRef);
@@ -295,21 +283,22 @@ export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promis
         shouldUpdate = true;
       }
 
-      // Check if existing document had 'You' or wrong name
-      const isNameStale = !data.name || data.name === 'You' || data.name === 'Partner' ||
-        (isAkhila && data.name !== 'Akhila') ||
-        (isTeja && data.name !== 'Teja');
+      const savedName = (data.name || '').trim();
+      const savedLower = savedName.toLowerCase();
+      const derivedLower = derivedName.toLowerCase();
+      const isNameGeneric = !savedName || genericNames.has(savedLower);
+      // Heal profiles previously corrupted by the old hardcoded email.includes('teja'/'akhila') override
+      // (only if the user has not explicitly customized their name in Settings)
+      const isLikelyOverwrittenDefault =
+        !data.nameCustomized &&
+        (savedLower === 'teja' || savedLower === 'akhila') &&
+        derivedName &&
+        !genericNames.has(derivedLower) &&
+        derivedLower !== savedLower;
 
-      if (isNameStale) {
-        data.name = resolvedName;
-        updates.name = resolvedName;
-        shouldUpdate = true;
-      }
-
-      // Ensure proper city default for Teja (Hyderabad) or Akhila (Bengaluru)
-      if (!data.city || (isAkhila && data.city === 'Hyderabad') || (isTeja && data.city === 'Bengaluru')) {
-        data.city = defaultCity;
-        updates.city = defaultCity;
+      if (isNameGeneric || isLikelyOverwrittenDefault) {
+        data.name = derivedName;
+        updates.name = derivedName;
         shouldUpdate = true;
       }
 
@@ -317,6 +306,15 @@ export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promis
       if (!data.email && firebaseUser.email) {
         data.email = firebaseUser.email;
         updates.email = firebaseUser.email;
+        shouldUpdate = true;
+      }
+
+      // Ensure user document id/uid match Firebase Auth UID
+      if (data.id !== firebaseUser.uid || data.uid !== firebaseUser.uid) {
+        data.id = firebaseUser.uid;
+        data.uid = firebaseUser.uid;
+        updates.id = firebaseUser.uid;
+        updates.uid = firebaseUser.uid;
         shouldUpdate = true;
       }
 
@@ -334,11 +332,11 @@ export async function getOrCreateUserProfile(firebaseUser: FirebaseUser): Promis
   const newProfile: UserProfile = {
     id: firebaseUser.uid,
     uid: firebaseUser.uid,
-    name: resolvedName,
+    name: derivedName,
     email: firebaseUser.email || '',
     avatarUrl: firebaseUser.photoURL || '/app-logo.svg',
     timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone || 'Asia/Kolkata',
-    city: defaultCity,
+    city: '',
     country: 'IN',
     anniversaryDate: new Date().toISOString().split('T')[0],
     sleepStartHour: 23,
@@ -483,7 +481,7 @@ export async function ensureUserPendingCouple(user: UserProfile): Promise<Couple
       const updates: Partial<Couple> = {};
 
       if (existing.partnerAId === user.id) {
-        if (!existing.partnerAName || existing.partnerAName === 'You') {
+        if ((!existing.partnerAName || existing.partnerAName === 'You' || existing.partnerAName !== myName) && myName !== 'Partner 1') {
           existing.partnerAName = myName;
           updates.partnerAName = myName;
           shouldUpdate = true;
@@ -637,7 +635,14 @@ export async function pairPartnersWithCode(
         partnerAName = partnerAProfile.name.trim();
       }
     }
-    const partnerBName = currentUser.name?.trim() || 'Partner 2';
+    let partnerBName = currentUser.name?.trim() || '';
+    if (!partnerBName || partnerBName === 'You' || partnerBName === 'Partner') {
+      const partnerBProfile = await getUserProfile(currentUser.id);
+      if (partnerBProfile?.name?.trim()) {
+        partnerBName = partnerBProfile.name.trim();
+      }
+    }
+    if (!partnerBName) partnerBName = 'Partner 2';
 
     couple.partnerAName = partnerAName;
     couple.partnerBName = partnerBName;

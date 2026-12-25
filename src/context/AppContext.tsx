@@ -760,10 +760,10 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           // 1. Get or create personalized user profile from Firestore
           const profile = await getOrCreateUserProfile(u);
 
-          // Self-heal stale test name if email belongs to someone else
-          const isEmailTeja = (u.email || '').toLowerCase().startsWith('teja');
-          if ((!profile.name || profile.name === 'You' || (profile.name.toLowerCase() === 'teja' && !isEmailTeja)) && u.email) {
-            const derived = getNameFromEmail(u.email, u.displayName);
+          // Only fill in profile name if missing or generic
+          const lowerProfileName = (profile.name || '').trim().toLowerCase();
+          if ((!lowerProfileName || lowerProfileName === 'you' || lowerProfileName === 'partner') && (u.email || u.displayName)) {
+            const derived = getNameFromEmail(u.email || '', u.displayName);
             if (derived && derived !== 'You') {
               profile.name = derived;
               syncUserToFirestore(profile);
@@ -812,6 +812,13 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
               userCouple.partnerBName = profile.name;
               coupleNeedsSync = true;
             }
+            if (userCouple.status === 'paired' && userCouple.partnerAName && userCouple.partnerBName) {
+              const expectedRelName = `${userCouple.partnerAName} & ${userCouple.partnerBName}`;
+              if (userCouple.relationshipName !== expectedRelName) {
+                userCouple.relationshipName = expectedRelName;
+                coupleNeedsSync = true;
+              }
+            }
             if (coupleNeedsSync) {
               syncCoupleToFirestore(userCouple);
             }
@@ -824,7 +831,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
 
           if (isPaired) {
             const partnerProfile = await getUserProfile(partnerUid);
-            if (partnerProfile) {
+            if (partnerProfile && partnerProfile.id !== u.uid) {
               setUserB(partnerProfile);
             } else {
               const fallbackName = (userCouple.partnerAId === u.uid ? userCouple.partnerBName : userCouple.partnerAName) || 'Partner';
@@ -912,30 +919,14 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       }
     );
 
+    let isEffectActive = true;
+
     // 2. Listen to Couple document updates (partner joining or profile updates & live location)
     const unsubCouple = listenToCoupleDoc(couple.id, async (cloudCouple) => {
-      if (cloudCouple) {
+      if (cloudCouple && isEffectActive) {
         setCouple((prev) => (prev ? { ...prev, ...cloudCouple } : cloudCouple));
         const isPaired = Boolean(cloudCouple.status === 'paired' && cloudCouple.partnerBId && cloudCouple.partnerAId !== cloudCouple.partnerBId);
         const partnerUid = cloudCouple.partnerAId === firebaseUser.uid ? cloudCouple.partnerBId : cloudCouple.partnerAId;
-
-        if (isPaired && partnerUid && partnerUid !== firebaseUser.uid) {
-          const partnerProfile = await getUserProfile(partnerUid);
-          if (partnerProfile) {
-            setUserB(partnerProfile);
-          } else {
-            const fallbackName = (cloudCouple.partnerAId === firebaseUser.uid ? cloudCouple.partnerBName : cloudCouple.partnerAName) || 'Partner';
-            setUserB((prev) => ({
-              ...prev,
-              id: partnerUid,
-              uid: partnerUid,
-              name: fallbackName,
-            }));
-          }
-        } else {
-          // Unpaired / waiting for partner
-          setUserB(UNPAIRED_PARTNER);
-        }
 
         // Determine which slot current user occupies in cloud couple
         const mySlot = getCoupleSlot(firebaseUser.uid, cloudCouple);
@@ -967,15 +958,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
           city: myCloudCity || prev.city,
         }));
 
-        // Partner (userB) updates
-        setUserB((prev) => ({
-          ...prev,
-          phoneNumber: partnerCloudPhone !== undefined && partnerCloudPhone !== '' ? partnerCloudPhone : prev.phoneNumber,
-          location: partnerCloudLoc !== undefined ? partnerCloudLoc : prev.location,
-          shareLocation: partnerCloudShareLoc !== undefined ? partnerCloudShareLoc : prev.shareLocation,
-          city: partnerCloudCity || prev.city,
-        }));
-
         // Emergency SOS Alert synchronization from cloud couple doc
         if ((cloudCouple as any).activeEmergencyAlert !== undefined) {
           const cloudAlert = (cloudCouple as any).activeEmergencyAlert as EmergencyAlert | null;
@@ -993,6 +975,35 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
             setActiveCall(cloudCall);
           }
         }
+
+        if (isPaired && partnerUid && partnerUid !== firebaseUser.uid) {
+          const fallbackName = (isMySlotA ? cloudCouple.partnerBName : cloudCouple.partnerAName) || 'Partner';
+          const partnerProfile = await getUserProfile(partnerUid);
+          if (!isEffectActive) return;
+          if (partnerProfile && partnerProfile.id !== firebaseUser.uid) {
+            setUserB({
+              ...partnerProfile,
+              phoneNumber: partnerCloudPhone !== undefined && partnerCloudPhone !== '' ? partnerCloudPhone : partnerProfile.phoneNumber,
+              location: partnerCloudLoc !== undefined ? partnerCloudLoc : partnerProfile.location,
+              shareLocation: partnerCloudShareLoc !== undefined ? partnerCloudShareLoc : partnerProfile.shareLocation,
+              city: partnerCloudCity || partnerProfile.city,
+            });
+          } else {
+            setUserB((prev) => ({
+              ...prev,
+              id: partnerUid,
+              uid: partnerUid,
+              name: fallbackName,
+              phoneNumber: partnerCloudPhone !== undefined && partnerCloudPhone !== '' ? partnerCloudPhone : prev.phoneNumber,
+              location: partnerCloudLoc !== undefined ? partnerCloudLoc : prev.location,
+              shareLocation: partnerCloudShareLoc !== undefined ? partnerCloudShareLoc : prev.shareLocation,
+              city: partnerCloudCity || prev.city,
+            }));
+          }
+        } else {
+          // Unpaired / waiting for partner
+          setUserB(UNPAIRED_PARTNER);
+        }
       }
     });
 
@@ -1003,7 +1014,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     let unsubPartnerDoc = () => {};
     if (partnerUid && partnerUid !== firebaseUser.uid) {
       unsubPartnerDoc = listenToUserDoc(partnerUid, (partnerProfile) => {
-        if (partnerProfile) {
+        if (partnerProfile && partnerProfile.id !== firebaseUser.uid) {
           setUserB(partnerProfile);
         }
       });
@@ -1046,6 +1057,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     });
 
     return () => {
+      isEffectActive = false;
       unsubMsgs();
       unsubCouple();
       unsubPartnerDoc();
@@ -1065,19 +1077,24 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
       return;
     }
 
+    let cancelled = false;
+
     getUserProfile(partnerUid).then((partnerProfile) => {
-      if (partnerProfile) {
+      if (!cancelled && partnerProfile && partnerProfile.id !== firebaseUser.uid) {
         setUserB(partnerProfile);
       }
     });
 
     const unsub = listenToUserDoc(partnerUid, (partnerProfile) => {
-      if (partnerProfile) {
+      if (!cancelled && partnerProfile && partnerProfile.id !== firebaseUser.uid) {
         setUserB(partnerProfile);
       }
     });
 
-    return () => unsub();
+    return () => {
+      cancelled = true;
+      unsub();
+    };
   }, [couple?.partnerAId, couple?.partnerBId, couple?.status, firebaseUser?.uid, isDemoMode]);
 
   // Synchronize state across browser tabs via storage events
@@ -1870,7 +1887,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     (updates: Partial<UserProfile>) => {
       const isTargetA = currentUser.id === userA.id;
       const targetUser = isTargetA ? userA : userB;
-      const updatedUser: UserProfile = { ...targetUser, ...updates };
+      const updatedUser: UserProfile = {
+        ...targetUser,
+        ...updates,
+        ...(updates.name !== undefined && updates.name.trim() ? { nameCustomized: true } : {}),
+      };
 
       if (isTargetA) {
         setUserA(updatedUser);
@@ -1896,10 +1917,19 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         }
 
         if (updates.name !== undefined && updates.name.trim()) {
+          const trimmedName = updates.name.trim();
           if (slot === 'partnerA') {
-            coupleUpdates.partnerAName = updates.name.trim();
+            coupleUpdates.partnerAName = trimmedName;
+            if (couple.status === 'paired' && couple.partnerBName) {
+              coupleUpdates.relationshipName = `${trimmedName} & ${couple.partnerBName}`;
+            } else {
+              coupleUpdates.relationshipName = `${trimmedName}'s Space`;
+            }
           } else {
-            coupleUpdates.partnerBName = updates.name.trim();
+            coupleUpdates.partnerBName = trimmedName;
+            if (couple.partnerAName) {
+              coupleUpdates.relationshipName = `${couple.partnerAName} & ${trimmedName}`;
+            }
           }
         }
 

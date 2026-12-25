@@ -40,6 +40,7 @@ export interface UserProfile {
   currentMoodId?: string;
   coupleCode?: string;
   coupleId?: string;
+  nameCustomized?: boolean;
 }
 
 export interface Couple {
