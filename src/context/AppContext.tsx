@@ -194,10 +194,10 @@ export const getCoupleSlot = (
 const STORAGE_KEY = 'betweenus_app_data_india_v3';
 const BROADCAST_KEY = 'betweenus_broadcast_channel';
 
-// Default Indian Long-Distance Couple: User A (Teja in Hyderabad) & User B (Akhila in Bengaluru)
+// Default Indian Long-Distance Couple: User A (Ram in Hyderabad) & User B (Sita in Bengaluru)
 const DEFAULT_USER_A: UserProfile = {
   id: 'user_teja_1',
-  name: 'Teja',
+  name: 'Ram',
   email: 'teja@betweenus.love',
   phoneNumber: '+91 98490 54321',
   avatarUrl: '/app-logo.svg',
@@ -236,7 +236,7 @@ const DEFAULT_USER_A: UserProfile = {
 
 const DEFAULT_USER_B: UserProfile = {
   id: 'user_akhila_2',
-  name: 'Akhila',
+  name: 'Sita',
   email: 'akhila@betweenus.love',
   phoneNumber: '+91 98450 12345',
   avatarUrl: '/app-logo.svg',
@@ -294,11 +294,11 @@ const DEFAULT_COUPLE: Couple = {
   code: 'LOVE-4821',
   partnerAId: 'user_teja_1',
   partnerBId: 'user_akhila_2',
-  partnerAName: 'Teja',
-  partnerBName: 'Akhila',
+  partnerAName: 'Ram',
+  partnerBName: 'Sita',
   partnerUids: ['user_teja_1', 'user_akhila_2'],
   members: ['user_teja_1', 'user_akhila_2'],
-  relationshipName: 'Teja & Akhila',
+  relationshipName: 'Ram & Sita',
   anniversaryDate: '2024-02-14',
   nextMeetingDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString(), // 18 days from now
   nextMeetingTitle: 'Reunion Beach Trip to Goa 🌴',
@@ -314,7 +314,7 @@ const DEFAULT_MOODS: MoodEntry[] = [
     id: 'mood_1',
     coupleId: 'couple_8829',
     userId: 'user_teja_1',
-    userName: 'Teja',
+    userName: 'Ram',
     moodType: 'loved',
     note: 'Hyderabad evening drizzle! Sipping Irani chai and wishing you were next to me.',
     timestamp: new Date(Date.now() - 3600000 * 3).toISOString(),
@@ -323,7 +323,7 @@ const DEFAULT_MOODS: MoodEntry[] = [
     id: 'mood_2',
     coupleId: 'couple_8829',
     userId: 'user_akhila_2',
-    userName: 'Akhila',
+    userName: 'Sita',
     moodType: 'missing_partner',
     note: 'Bengaluru weather is gorgeous today! Wish we were walking through Cubbon Park hand-in-hand.',
     timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
@@ -341,7 +341,7 @@ const DEFAULT_MEMORIES: MemoryItem[] = [
     category: 'first_call',
     locationName: 'Hyderabad ⇄ Bengaluru',
     addedById: 'user_teja_1',
-    addedByName: 'Teja',
+    addedByName: 'Ram',
     likesCount: 2,
   },
   {
@@ -354,7 +354,7 @@ const DEFAULT_MEMORIES: MemoryItem[] = [
     category: 'first_meeting',
     locationName: 'Bengaluru Airport (BLR)',
     addedById: 'user_akhila_2',
-    addedByName: 'Akhila',
+    addedByName: 'Sita',
     likesCount: 2,
   },
   {
@@ -367,7 +367,7 @@ const DEFAULT_MEMORIES: MemoryItem[] = [
     category: 'first_trip',
     locationName: 'Marine Drive, Mumbai',
     addedById: 'user_teja_1',
-    addedByName: 'Teja',
+    addedByName: 'Ram',
     likesCount: 2,
   },
 ];
@@ -385,7 +385,7 @@ const DEFAULT_EVENTS: EventItem[] = [
   {
     id: 'ev_2',
     coupleId: 'couple_8829',
-    title: "Akhila's Birthday in Bengaluru 🎂",
+    title: "Sita's Birthday in Bengaluru 🎂",
     category: 'birthday',
     date: '2026-10-24',
     reminderDaysBefore: 7,
@@ -455,7 +455,7 @@ const DEFAULT_SONGS: SharedSong[] = [
     id: 'song_1',
     coupleId: 'couple_8829',
     addedById: 'user_teja_1',
-    addedByName: 'Teja',
+    addedByName: 'Ram',
     title: 'Apna Bana Le (Acoustic Lo-Fi)',
     artist: 'BetweenUs Indian Sessions',
     dedicationNote: 'This plays on repeat whenever I am working late in Hyderabad and thinking of you.',
@@ -468,7 +468,7 @@ const DEFAULT_SONGS: SharedSong[] = [
     id: 'song_2',
     coupleId: 'couple_8829',
     addedById: 'user_akhila_2',
-    addedByName: 'Akhila',
+    addedByName: 'Sita',
     title: 'Kesariya (Monsoon Flute & Piano)',
     artist: 'Acoustic Reverie India',
     dedicationNote: 'Dedicated to you, my favorite human in the entire universe. Stay close in heart!',
@@ -487,7 +487,7 @@ const DEFAULT_NOTES: SharedNote[] = [
     content: `1. How you always remind me to eat dinner even when office deadlines are crazy.\n2. The cute voice notes you send while stuck in Silk Board / Hitec City traffic.\n3. How you remember my exact favorite chai and snacks without asking.\n4. Our late-night 1:00 AM deep talks when both our cities are fast asleep.\n5. The way your eyes light up the second we spot each other at the airport arrivals gate.`,
     category: 'love_list',
     lastEditedById: 'user_teja_1',
-    lastEditedByName: 'Teja',
+    lastEditedByName: 'Ram',
     updatedAt: new Date(Date.now() - 3600000 * 24).toISOString(),
   },
   {
@@ -497,7 +497,7 @@ const DEFAULT_NOTES: SharedNote[] = [
     content: `• Rent a vintage scooter and ride through coconut palm avenues\n• Catch sunset at Vagator beach with tender coconut water\n• Long late-night beach strolls with sand in our toes and no alarms\n• Morning breakfast with fresh hot poee bread and iced coffee\n• At least 10 unbroken minutes of hugging at the airport arrivals!`,
     category: 'future_travel',
     lastEditedById: 'user_akhila_2',
-    lastEditedByName: 'Akhila',
+    lastEditedByName: 'Sita',
     updatedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
   },
 ];
@@ -507,7 +507,7 @@ const DEFAULT_SURPRISES: SurpriseMessage[] = [
     id: 'surp_1',
     coupleId: 'couple_8829',
     creatorId: 'user_teja_1',
-    creatorName: 'Teja',
+    creatorName: 'Ram',
     recipientId: 'user_akhila_2',
     title: 'Open when you feel exhausted from work in Bengaluru...',
     message: "Hey love. If today felt tiring with crazy office deadlines or city traffic, take a deep breath. Distance across Indian cities is just a temporary chapter before we build our lifelong home together. You are brilliant, loved, and never alone. Drink some water and know that my heart is holding yours right this second.",
@@ -520,7 +520,7 @@ const DEFAULT_SURPRISES: SurpriseMessage[] = [
     id: 'surp_2',
     coupleId: 'couple_8829',
     creatorId: 'user_akhila_2',
-    creatorName: 'Akhila',
+    creatorName: 'Sita',
     recipientId: 'user_teja_1',
     title: 'Open 30 minutes before your flight lands! ✈️',
     message: "By the time you read this, our distance is down to minutes! I am already standing outside the arrivals gate with your favorite sweets. Hurry to me! ❤️",
@@ -534,7 +534,7 @@ const DEFAULT_SURPRISES: SurpriseMessage[] = [
 const DEFAULT_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif_1',
-    title: 'Akhila sent you a Hug 🤗',
+    title: 'Sita sent you a Hug 🤗',
     body: 'Thinking of you across Hyderabad & Bengaluru!',
     timestamp: new Date(Date.now() - 3600000).toISOString(),
     type: 'love_tap',
@@ -1259,11 +1259,11 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   );
 
   // Compute Current & Partner User objects
-  const currentUser = isDemoMode
+  const rawCurrentUser = isDemoMode
     ? (activeUserId === userA.id ? userA : userB)
     : userA;
 
-  const partnerUser = useMemo(() => {
+  const rawPartnerUser = useMemo(() => {
     if (isDemoMode) {
       return activeUserId === userA.id ? userB : userA;
     }
@@ -1272,6 +1272,29 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
     return userB;
   }, [isDemoMode, isPartnerPaired, activeUserId, userA, userB]);
+
+  const currentUser = useMemo(() => {
+    if (rawCurrentUser.nameCustomized) return rawCurrentUser;
+    const slot = isDemoMode
+      ? (rawCurrentUser.id === 'user_akhila_2' ? 'partnerB' : 'partnerA')
+      : getCoupleSlot(rawCurrentUser.id || firebaseUser?.uid, couple);
+    return {
+      ...rawCurrentUser,
+      name: slot === 'partnerB' ? 'Sita' : 'Ram',
+    };
+  }, [rawCurrentUser, isDemoMode, firebaseUser?.uid, couple]);
+
+  const partnerUser = useMemo(() => {
+    if (!isDemoMode && !isPartnerPaired) return rawPartnerUser;
+    if (rawPartnerUser.nameCustomized) return rawPartnerUser;
+    const slot = isDemoMode
+      ? (rawPartnerUser.id === 'user_akhila_2' ? 'partnerB' : 'partnerA')
+      : getCoupleSlot(rawPartnerUser.id || rawPartnerUser.uid, couple);
+    return {
+      ...rawPartnerUser,
+      name: slot === 'partnerB' ? 'Sita' : 'Ram',
+    };
+  }, [rawPartnerUser, isDemoMode, isPartnerPaired, couple]);
 
   // Listen to Partner Live Location in Firebase Realtime Database
   useEffect(() => {
