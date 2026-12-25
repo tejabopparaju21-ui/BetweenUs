@@ -194,7 +194,7 @@ export const getCoupleSlot = (
 const STORAGE_KEY = 'betweenus_app_data_india_v3';
 const BROADCAST_KEY = 'betweenus_broadcast_channel';
 
-// Default Indian Long-Distance Couple: User A (Ram in Hyderabad) & User B (Sita in Bengaluru)
+// Default Indian Long-Distance Couple: User A (Ram in Hyderabad) & User B (Sitha in Bengaluru)
 const DEFAULT_USER_A: UserProfile = {
   id: 'user_teja_1',
   name: 'Ram',
@@ -236,7 +236,7 @@ const DEFAULT_USER_A: UserProfile = {
 
 const DEFAULT_USER_B: UserProfile = {
   id: 'user_akhila_2',
-  name: 'Sita',
+  name: 'Sitha',
   email: 'akhila@betweenus.love',
   phoneNumber: '+91 98450 12345',
   avatarUrl: '/app-logo.svg',
@@ -295,10 +295,10 @@ const DEFAULT_COUPLE: Couple = {
   partnerAId: 'user_teja_1',
   partnerBId: 'user_akhila_2',
   partnerAName: 'Ram',
-  partnerBName: 'Sita',
+  partnerBName: 'Sitha',
   partnerUids: ['user_teja_1', 'user_akhila_2'],
   members: ['user_teja_1', 'user_akhila_2'],
-  relationshipName: 'Ram & Sita',
+  relationshipName: 'Ram & Sitha',
   anniversaryDate: '2024-02-14',
   nextMeetingDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString(), // 18 days from now
   nextMeetingTitle: 'Reunion Beach Trip to Goa 🌴',
@@ -323,7 +323,7 @@ const DEFAULT_MOODS: MoodEntry[] = [
     id: 'mood_2',
     coupleId: 'couple_8829',
     userId: 'user_akhila_2',
-    userName: 'Sita',
+    userName: 'Sitha',
     moodType: 'missing_partner',
     note: 'Bengaluru weather is gorgeous today! Wish we were walking through Cubbon Park hand-in-hand.',
     timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
@@ -354,7 +354,7 @@ const DEFAULT_MEMORIES: MemoryItem[] = [
     category: 'first_meeting',
     locationName: 'Bengaluru Airport (BLR)',
     addedById: 'user_akhila_2',
-    addedByName: 'Sita',
+    addedByName: 'Sitha',
     likesCount: 2,
   },
   {
@@ -385,7 +385,7 @@ const DEFAULT_EVENTS: EventItem[] = [
   {
     id: 'ev_2',
     coupleId: 'couple_8829',
-    title: "Sita's Birthday in Bengaluru 🎂",
+    title: "Sitha's Birthday in Bengaluru 🎂",
     category: 'birthday',
     date: '2026-10-24',
     reminderDaysBefore: 7,
@@ -468,7 +468,7 @@ const DEFAULT_SONGS: SharedSong[] = [
     id: 'song_2',
     coupleId: 'couple_8829',
     addedById: 'user_akhila_2',
-    addedByName: 'Sita',
+    addedByName: 'Sitha',
     title: 'Kesariya (Monsoon Flute & Piano)',
     artist: 'Acoustic Reverie India',
     dedicationNote: 'Dedicated to you, my favorite human in the entire universe. Stay close in heart!',
@@ -497,7 +497,7 @@ const DEFAULT_NOTES: SharedNote[] = [
     content: `• Rent a vintage scooter and ride through coconut palm avenues\n• Catch sunset at Vagator beach with tender coconut water\n• Long late-night beach strolls with sand in our toes and no alarms\n• Morning breakfast with fresh hot poee bread and iced coffee\n• At least 10 unbroken minutes of hugging at the airport arrivals!`,
     category: 'future_travel',
     lastEditedById: 'user_akhila_2',
-    lastEditedByName: 'Sita',
+    lastEditedByName: 'Sitha',
     updatedAt: new Date(Date.now() - 3600000 * 12).toISOString(),
   },
 ];
@@ -520,7 +520,7 @@ const DEFAULT_SURPRISES: SurpriseMessage[] = [
     id: 'surp_2',
     coupleId: 'couple_8829',
     creatorId: 'user_akhila_2',
-    creatorName: 'Sita',
+    creatorName: 'Sitha',
     recipientId: 'user_teja_1',
     title: 'Open 30 minutes before your flight lands! ✈️',
     message: "By the time you read this, our distance is down to minutes! I am already standing outside the arrivals gate with your favorite sweets. Hurry to me! ❤️",
@@ -534,7 +534,7 @@ const DEFAULT_SURPRISES: SurpriseMessage[] = [
 const DEFAULT_NOTIFICATIONS: AppNotification[] = [
   {
     id: 'notif_1',
-    title: 'Sita sent you a Hug 🤗',
+    title: 'Sitha sent you a Hug 🤗',
     body: 'Thinking of you across Hyderabad & Bengaluru!',
     timestamp: new Date(Date.now() - 3600000).toISOString(),
     type: 'love_tap',
@@ -575,7 +575,7 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     }
   }, []);
 
-  // Active User State (Teja or Akhila) - scoped per device/browser session
+  // Active User State (Ram or Sitha) - scoped per device/browser session
   const [activeUserId, setActiveUserId] = useState<string>(() => {
     if (typeof window !== 'undefined') {
       const params = new URLSearchParams(window.location.search);
@@ -1274,25 +1274,27 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   }, [isDemoMode, isPartnerPaired, activeUserId, userA, userB]);
 
   const currentUser = useMemo(() => {
-    if (rawCurrentUser.nameCustomized) return rawCurrentUser;
     const slot = isDemoMode
       ? (rawCurrentUser.id === 'user_akhila_2' ? 'partnerB' : 'partnerA')
       : getCoupleSlot(rawCurrentUser.id || firebaseUser?.uid, couple);
+    const rawLower = (rawCurrentUser.name || '').trim().toLowerCase();
+    const shouldRename = !rawCurrentUser.nameCustomized || rawLower === 'teja' || rawLower === 'akhila';
     return {
       ...rawCurrentUser,
-      name: slot === 'partnerB' ? 'Sita' : 'Ram',
+      name: shouldRename ? (slot === 'partnerB' ? 'Sitha' : 'Ram') : rawCurrentUser.name,
     };
   }, [rawCurrentUser, isDemoMode, firebaseUser?.uid, couple]);
 
   const partnerUser = useMemo(() => {
     if (!isDemoMode && !isPartnerPaired) return rawPartnerUser;
-    if (rawPartnerUser.nameCustomized) return rawPartnerUser;
     const slot = isDemoMode
       ? (rawPartnerUser.id === 'user_akhila_2' ? 'partnerB' : 'partnerA')
       : getCoupleSlot(rawPartnerUser.id || rawPartnerUser.uid, couple);
+    const rawLower = (rawPartnerUser.name || '').trim().toLowerCase();
+    const shouldRename = !rawPartnerUser.nameCustomized || rawLower === 'teja' || rawLower === 'akhila';
     return {
       ...rawPartnerUser,
-      name: slot === 'partnerB' ? 'Sita' : 'Ram',
+      name: shouldRename ? (slot === 'partnerB' ? 'Sitha' : 'Ram') : rawPartnerUser.name,
     };
   }, [rawPartnerUser, isDemoMode, isPartnerPaired, couple]);
 

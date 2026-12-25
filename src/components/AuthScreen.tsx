@@ -323,7 +323,7 @@ export const AuthScreen: React.FC = () => {
               className="w-full py-2.5 px-3 rounded-2xl bg-gradient-to-r from-rose-50 to-pink-50 hover:from-rose-100 hover:to-pink-100 border border-rose-200 text-xs font-bold text-rose-700 transition flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs"
             >
               <Sparkles className="w-3.5 h-3.5 text-rose-500" />
-              <span>Instant Demo Sanctuary (Ram & Sita)</span>
+              <span>Instant Demo Sanctuary (Ram & Sitha)</span>
             </button>
           </div>
         ) : (
@@ -412,12 +412,12 @@ export const AuthScreen: React.FC = () => {
                 onClick={() => {
                   setEmail('akhila@betweenus.love');
                   setPassword('betweenus2026');
-                  setName('Sita');
+                  setName('Sitha');
                   setIsEmailMode(true);
                 }}
                 className="py-1.5 px-2 rounded-xl bg-pink-50 hover:bg-pink-100 border border-pink-200 text-pink-700 text-[10px] font-bold transition text-center cursor-pointer shadow-2xs"
               >
-                👧 Test as SITA
+                👧 Test as SITHA
               </button>
             </div>
           </form>

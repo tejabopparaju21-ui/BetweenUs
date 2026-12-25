@@ -554,7 +554,7 @@ export const CoupleChat: React.FC = () => {
               className="flex items-center gap-1 text-[10px] font-extrabold text-white bg-gradient-to-r from-rose-500 to-pink-500 hover:from-rose-600 hover:to-pink-600 px-2 py-0.5 rounded-lg shadow-2xs transition active:scale-95 cursor-pointer"
               title="Switch demo persona to test both sides of the chat"
             >
-              <span>Chat as {currentUser.id === 'user_teja_1' ? 'Sita' : 'Ram'} 🔁</span>
+              <span>Chat as {currentUser.id === 'user_teja_1' ? 'Sitha' : 'Ram'} 🔁</span>
             </button>
           )}
           <button
@@ -613,7 +613,7 @@ export const CoupleChat: React.FC = () => {
             </div>
             <h3 className="font-bold text-slate-800 text-sm">Your Private Haven is Ready</h3>
             <p className="text-xs font-bold text-rose-500 mt-0.5">
-              starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITA' : currentUser.name)}
+              starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITHA' : currentUser.name)}
             </p>
             <p className="text-xs text-slate-500 mt-1 max-w-xs leading-relaxed">
               Send the first sweet message to {isPartnerPaired && partnerUser.name ? partnerUser.name : 'your partner'}. Messages are stored permanently in Cloud Firestore and sync in real time across devices.

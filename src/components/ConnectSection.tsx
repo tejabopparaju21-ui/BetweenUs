@@ -854,7 +854,7 @@ export const ConnectSection: React.FC = () => {
           Between<span className="text-rose-600">Us</span>
         </p>
         <p className="text-[11px] font-bold text-rose-500 mt-0.5">
-          starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITA' : currentUser.name)}
+          starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITHA' : currentUser.name)}
         </p>
       </div>
     </div>

@@ -266,8 +266,8 @@ export const HomeDashboard: React.FC = () => {
                   : `${(currentUser?.name || 'YOU').toUpperCase()} & ${(partnerUser?.name || 'PARTNER').toUpperCase()} • Connected heart to heart ❤️`)
               : (isDemoMode
                   ? (bothShareLocation
-                      ? `${distanceKm.toLocaleString()} km apart • RAM & SITA ❤️`
-                      : `RAM & SITA • Connected heart to heart ❤️`)
+                      ? `${distanceKm.toLocaleString()} km apart • RAM & SITHA ❤️`
+                      : `RAM & SITHA • Connected heart to heart ❤️`)
                   : `Waiting for partner to connect • Connected heart to heart ❤️`)}
           </p>
         </div>
@@ -1093,7 +1093,7 @@ export const HomeDashboard: React.FC = () => {
             <span className="text-[11px] font-bold text-slate-700">Between<span className="text-rose-600">Us</span></span>
           </div>
           <p className="text-xs font-black text-rose-600 tracking-wide">
-            starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITA' : currentUser.name)}
+            starts with {isPartnerPaired && partnerUser.name ? `${currentUser.name} and ${partnerUser.name}` : (isDemoMode ? 'RAM and SITHA' : currentUser.name)}
           </p>
           <p className="text-[10px] text-slate-400 mt-1 font-medium">
             Hyderabad ❤️ Bengaluru • Connected heart to heart across the miles
